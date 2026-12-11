@@ -1,0 +1,52 @@
+# ===== Unity generated =====
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Unity crash reports
+sysinfo.txt
+crashlytics-build.properties
+
+# Keep all .meta files
+!/[Aa]ssets/**/*.meta
+
+# ===== IDE and generated C# project files =====
+.vs/
+.idea/
+.vscode/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+*.VC.db
+.vsconfig
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Not part of this repository =====
+/AGENTS.md
+/Docs/
+
+# ===== Build outputs =====
+*.apk
+*.aab
+*.unitypackage
