@@ -1,0 +1,7 @@
+enemy_id,item_id,weight,min_quantity,max_quantity
+melee,iron,65,1,1
+melee,wood,25,1,1
+melee,feather,10,1,1
+ranged,iron,65,1,1
+ranged,wood,25,1,1
+ranged,feather,10,1,1
