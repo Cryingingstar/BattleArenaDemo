@@ -65,6 +65,7 @@ namespace BattleArena.ECS
     public struct EnemyMove : IComponentData
     {
         public float Speed;
+        public float2 Velocity;
     }
 
     public enum ProjectileKind : byte

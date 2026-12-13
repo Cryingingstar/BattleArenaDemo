@@ -18,6 +18,7 @@ namespace BattleArena.ECS
         private const float OverlapDistance = 0.5f;
         private const float OverlapPush = 0.25f;
         private const float TurnSpeed = 720f;
+        private const float VelocitySharpness = 12f;
 
         private EntityQuery arenaQuery;
         private EntityQuery playerQuery;
@@ -29,7 +30,7 @@ namespace BattleArena.ECS
             arenaQuery = GetEntityQuery(ComponentType.ReadOnly<ArenaConfig>());
             playerQuery = GetEntityQuery(ComponentType.ReadOnly<PlayerPosition>());
             enemyQuery = GetEntityQuery(ComponentType.ReadOnly<EnemyTag>(), ComponentType.ReadWrite<LocalTransform>(),
-                ComponentType.ReadOnly<EnemyMove>(), ComponentType.ReadOnly<EnemyState>(),
+                ComponentType.ReadWrite<EnemyMove>(), ComponentType.ReadOnly<EnemyState>(),
                 ComponentType.ReadOnly<EnemyAttack>());
             fieldQuery = GetEntityQuery(ComponentType.ReadOnly<FlowCell>());
         }
@@ -81,6 +82,7 @@ namespace BattleArena.ECS
                 {
                     positions[i] = position;
                     facings[i] = player - position;
+                    moves[i] = new EnemyMove { Speed = moves[i].Speed, Velocity = float2.zero };
                     continue;
                 }
 
@@ -91,9 +93,17 @@ namespace BattleArena.ECS
                 float2 separation = Separation(i, grid, gridWidth, gridHeight, arena, cellSize, transforms, position, desired, out blockedAhead);
                 if (blockedAhead) desired = float2.zero;
 
-                float2 next = ClampToArena(position + (desired + separation * SeparationStrength) * dt, arena);
+                float2 targetVelocity = desired + separation * SeparationStrength;
+                float2 velocity = math.lerp(moves[i].Velocity, targetVelocity, 1f - math.exp(-VelocitySharpness * dt));
+                if (math.lengthsq(velocity) > moves[i].Speed * moves[i].Speed) velocity = math.normalize(velocity) * moves[i].Speed;
+                float speed = moves[i].Speed;
+                moves[i] = new EnemyMove { Speed = speed, Velocity = velocity };
+
+                float2 next = ClampToArena(position + velocity * dt, arena);
                 positions[i] = AllowedPosition(position, next, cells, arena, width, height);
-                facings[i] = math.lengthsq(flow) > 0.0001f ? math.normalize(flow) : player - position;
+                facings[i] = math.lengthsq(velocity) > 0.01f
+                    ? math.normalize(velocity)
+                    : (math.lengthsq(flow) > 0.0001f ? math.normalize(flow) : player - position);
             }
 
             grid.Clear();
@@ -150,6 +160,7 @@ namespace BattleArena.ECS
                 updated.Position = new float3(finalPosition, 0f);
                 updated.Rotation = rotation;
                 EntityManager.SetComponentData(entities[i], updated);
+                EntityManager.SetComponentData(entities[i], moves[i]);
             }
 
             grid.Dispose();
